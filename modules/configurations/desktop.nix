@@ -1,4 +1,10 @@
-{ config, pkgs, inputs, lib, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  lib,
+  ...
+}:
 
 let
   sddm-astronaut = pkgs.sddm-astronaut.override {
@@ -11,6 +17,8 @@ in
     packages = with pkgs; [
       nerd-fonts.jetbrains-mono
       nerd-fonts.symbols-only
+      iosevka
+      nerd-fonts.iosevka
       material-design-icons
       roboto
       open-sans
@@ -27,7 +35,7 @@ in
 
   environment.systemPackages = [
     sddm-astronaut
-		pkgs.easyeffects
+    pkgs.easyeffects
     pkgs.xwayland-satellite
     pkgs.simple-scan
     pkgs.file-roller
@@ -99,15 +107,15 @@ in
   services.printing.enable = true;
 
   services.ipp-usb.enable = true;
-	services.printing.drivers = [ pkgs.cnijfilter2 ];
+  services.printing.drivers = [ pkgs.cnijfilter2 ];
 
-	hardware.sane.enable = true;
-	hardware.sane.extraBackends = [ pkgs.sane-airscan ];
-	services.saned.enable = true;
+  hardware.sane.enable = true;
+  hardware.sane.extraBackends = [ pkgs.sane-airscan ];
+  services.saned.enable = true;
 
-	hardware.bluetooth.enable = true;
+  hardware.bluetooth.enable = true;
 
-	services.avahi = {
+  services.avahi = {
     enable = true;
     nssmdns4 = true;
     openFirewall = true;
@@ -125,9 +133,10 @@ in
     package = pkgs.niri;
   };
 
-	environment.sessionVariables = {
+  environment.sessionVariables = {
     XDG_MENU_PREFIX = "plasma-";
   };
 
-	environment.etc."xdg/menus/applications.menu".source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
+  environment.etc."xdg/menus/applications.menu".source =
+    "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
 }

@@ -2,7 +2,7 @@
 
 let
   mkKittyConf = pkgs.writeText "kitty.conf" ''
-    font_family JetBrainsMono Nerd Font
+    font_family Iosevka Nerd Font
     font_size 13
 
     background_opacity 0.75

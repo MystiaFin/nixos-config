@@ -4,7 +4,8 @@ let
   ini = pkgs.lib.generators.toINI { };
   cfg = ini {
     main = {
-      font = "JetBrainsMono Nerd Font:size=13";
+      font = "Iosevka Nerd Font:size=13";
+			letter-spacing = 1;
       include = "${config.home.homeDirectory}/.local/state/amane/terminal-colors-foot.ini";
       pad = "8x8";
     };
