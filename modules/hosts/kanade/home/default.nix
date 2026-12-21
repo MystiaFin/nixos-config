@@ -1,17 +1,10 @@
-{ config, pkgs, inputs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
-let
-  zenPkgs = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system};
-  # upstream re-uploaded the 1.23.3b tarball; pin the new hash until zen-browser-flake catches up
-  zen-browser = zenPkgs.default.override {
-    zen-browser-unwrapped = zenPkgs.zen-browser-unwrapped.overrideAttrs (old: {
-      src = pkgs.fetchurl {
-        inherit (old.src) urls;
-        hash = "sha256-uyBF0+IWVNQP6EElAJLurf0sH8gx7vtQkiJ3PIvcoUk=";
-      };
-    });
-  };
-in
 {
   imports = [
     ./kitty.nix
@@ -20,10 +13,23 @@ in
 
   home.packages = with pkgs; [
     kitty
-    prismlauncher
+    # lwjgl picks egl on wayland but sdl3 falls back to x11/glx on niri, so force lwjgl to glx too.
+    # sdl on wayland instead hits an egl-wayland2 bug on nvidia offload (second window: EGL_BAD_DISPLAY)
+    (symlinkJoin {
+      name = "prismlauncher";
+      paths = [ prismlauncher ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/prismlauncher --set JDK_JAVA_OPTIONS -Dorg.lwjgl.opengl.contextAPI=native
+        # show up as "Minecraft" in the launcher
+        desktop=share/applications/org.prismlauncher.PrismLauncher.desktop
+        rm $out/$desktop
+        sed 's/^Name=.*/Name=Minecraft/' ${prismlauncher}/$desktop > $out/$desktop
+      '';
+    })
     osu-lazer-bin
     kdePackages.kdenlive
-    zen-browser
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     ungoogled-chromium
     teams-for-linux
   ];
@@ -32,5 +38,5 @@ in
     TERMINAL = "kitty";
   };
 
-  pjsk-cursor.character = "yoisaki-kanade";
+  pjsk-cursor.character = "akiyama-mizuki";
 }

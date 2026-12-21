@@ -10,12 +10,14 @@
     yazi
     inputs.zennotes.packages.${pkgs.system}.zennotes-desktop
     pkgs-unstable.claude-code
-    # arRPC only knows a stale bundled snapshot of Discord's game list; fetch the live one.
-    (vesktop.overrideAttrs (old: {
-      preBuild = (old.preBuild or "") + ''
-        arrpc=$(realpath node_modules/arrpc)
-        chmod -R u+w "$arrpc"
-        patch -p1 -d "$arrpc" < ${./patches/arrpc-live-detectable-db.patch}
+    # Vencord nags on Vesktop < 1.6.9; stable lags. 1.6.9's built-in RPC fetches Discord's
+    # live game list and matches Prism Launcher natively, so the old arRPC patch is gone.
+    # Fix game detection: Discord changed setObservedGamesCallback's signature so Vesktop's hook stopped
+    # applying, and Steam games get matched on the SLR wrapper instead of the game's exe.
+    # Applied in postPatch since `patches` feeds the pnpm deps hash.
+    (pkgs-unstable.vesktop.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        patch -p1 < ${./patches/vesktop-game-detection.patch}
       '';
     }))
     zed-editor
@@ -29,6 +31,7 @@
     obs-studio
     inkscape-with-extensions
     localsend
+    anydesk
     qbittorrent-enhanced
     aerc
     rofi

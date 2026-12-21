@@ -1,9 +1,16 @@
 --- a/src/process/index.js
 +++ b/src/process/index.js
-@@ -20,6 +20,38 @@
+@@ -20,6 +20,45 @@
    }
  );
- 
+
++// Prism Launcher hands Minecraft's main class to its own EntryPoint over stdin, so Discord's
++// `net.minecraft.client.main.Main` argument never shows up in the cmdline; match Prism instead.
++const PrismMinecraft = {
++  id: '1402418491272986635', name: 'Minecraft',
++  executables: [{ is_launcher: false, name: '>java', arguments: 'org.prismlauncher.EntryPoint', os: 'linux' }]
++};
++
 +// Index games by executable name so a scan is a few map lookups per process instead of a
 +// walk over the whole DB. The bundled DB is a stale snapshot, so swap in Discord's live list
 +// once it's fetched (retrying while offline, e.g. when autostarted before the network is up).
@@ -16,12 +23,12 @@
 +  }
 +  return index;
 +};
-+let ExeIndex = buildIndex(DetectableDB);
++let ExeIndex = buildIndex(DetectableDB.concat(PrismMinecraft));
 +
 +const fetchDetectable = () => fetch('https://discord.com/api/v10/applications/detectable')
 +  .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
 +  .then(db => {
-+    ExeIndex = buildIndex(db.concat(DetectableDB.filter(x => x.id === 'STREAMERMODE')));
++    ExeIndex = buildIndex(db.concat(DetectableDB.filter(x => x.id === 'STREAMERMODE'), PrismMinecraft));
 +    log(`loaded ${db.length} detectable games from Discord`);
 +  })
 +  .catch(e => {

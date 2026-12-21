@@ -1,0 +1,82 @@
+--- a/packages/discord-rpc/src/games.ts
++++ b/packages/discord-rpc/src/games.ts
+@@ -4,7 +4,7 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later
+  */
+ 
+-import { readFile, stat, writeFile } from "fs/promises";
++import { readdir, readFile, stat, writeFile } from "fs/promises";
+ 
+ import type { DetectableGame, RunningGame } from "@vencord/game-detection";
+ 
+@@ -23,6 +23,23 @@
+     ]
+ };
+ 
++// Steam games are matched via the reaper's `AppId=` argument, which reports the Steam Linux
++// Runtime wrapper (`_v2-entry-point`) as the game's process. Discord then sees an exe that
++// isn't the game's and doesn't show it, so look up the actual (usually Proton) game process.
++async function findGameProcess(game: RunningGame, exes: string[] | undefined): Promise<RunningGame | null> {
++    if (!exes?.length || exes.some(x => game.path === x || game.path.endsWith("/" + x))) return game;
++
++    for (const pid of await readdir("/proc").catch(() => [])) {
++        if (!/^\d+$/.test(pid)) continue;
++
++        const cmdline = await readFile(`/proc/${pid}/cmdline`, "utf8").catch(() => "");
++        const path = cmdline.split("\0")[0].replace(/\\/g, "/").toLowerCase();
++        if (exes.some(x => path === x || path.endsWith("/" + x))) return { ...game, pid: Number(pid), path };
++    }
++
++    return null;
++}
++
+ export type { RunningGame as DetectedGame } from "@vencord/game-detection";
+ 
+ export interface GameDetectionOptions {
+@@ -53,6 +70,8 @@
+ 
+ export function startGameDetection({ nativePath, cachePath, onChange }: GameDetectionOptions) {
+     const games = new Map<string, RunningGame>();
++    // Games still reported via a wrapper process, retried each scan until the real process shows up
++    const unresolved = new Set<string>();
+     let stopped = false;
+     let interval: NodeJS.Timeout | undefined;
+ 
+@@ -64,21 +83,34 @@
+ 
+         native.setDetectableDatabase([...database, OBS]);
+ 
++        const executables = new Map(
++            database.map(({ id, executables }) => [
++                id,
++                executables?.map(x => (x.name[0] === ">" ? x.name.substring(1) : x.name).toLowerCase())
++            ])
++        );
++
+         const scan = async () => {
+             try {
+                 const running = await native.getRunningGames();
+ 
+                 for (const game of running) {
+-                    if (games.has(game.id)) continue;
++                    if (games.has(game.id) && !unresolved.has(game.id)) continue;
++
++                    const resolved = await findGameProcess(game, executables.get(game.id));
++                    if (resolved) unresolved.delete(game.id);
++                    else if (games.has(game.id)) continue;
++                    else unresolved.add(game.id);
+ 
+-                    games.set(game.id, game);
+-                    onChange(game, true);
++                    games.set(game.id, resolved ?? game);
++                    onChange(resolved ?? game, true);
+                 }
+ 
+                 for (const game of games.values()) {
+                     if (running.some(g => g.id === game.id)) continue;
+ 
+                     games.delete(game.id);
++                    unresolved.delete(game.id);
+                     onChange(game, false);
+                 }
+             } catch (e) {

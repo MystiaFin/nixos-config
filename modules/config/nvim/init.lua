@@ -32,6 +32,7 @@ require("config/avante")
 require("config/copilot")
 require("config/image")
 require("config/cord")
+require("config/dap")
 
 require("jupytext").setup({
 	style = "markdown",

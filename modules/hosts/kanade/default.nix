@@ -52,6 +52,9 @@ in
     '';
   };
 
+  # for io.mrarm.mcpelauncher (nixpkgs mcpelauncher-ui-qt lags upstream; old builds break google sign-in)
+  services.flatpak.enable = true;
+
   hardware.opentabletdriver.enable = true;
 
   # hyprland 0.56 from unstable, to test amane against it (amane issue #7)

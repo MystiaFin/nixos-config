@@ -45,6 +45,17 @@ let
     '';
     name = "spicetify-amane-theme.js";
   };
+
+  # shared by gtk 3 and 4; the cursor follows home.pointerCursor so it changes per host
+  gtkSettings = ''
+    [Settings]
+    gtk-theme-name=AmaneDynamicDark
+    gtk-icon-theme-name=AmaneSidebarDark
+    gtk-font-name=Noto Sans 11
+    gtk-cursor-theme-name=${config.home.pointerCursor.name}
+    gtk-cursor-theme-size=${toString config.home.pointerCursor.size}
+    gtk-application-prefer-dark-theme=1
+  '';
 in
 {
   imports = [
@@ -70,10 +81,7 @@ in
     })
   ];
 
-  xdg.configFile."kdeglobals".text = ''
-    [Icons]
-    Theme=Papirus-Dark
-  '';
+  # kdeglobals and qt6ct.conf are written by amane's qt integration, from the wallpaper
 
   programs.spicetify = {
     enable = true;
@@ -110,6 +118,29 @@ in
   dconf.settings."org/gnome/desktop/interface" = {
     cursor-theme = config.home.pointerCursor.name;
     cursor-size = config.home.pointerCursor.size;
+  };
+
+  # x11 apps (spotify through xwayland-satellite) have no dconf, so gtk reads these instead
+  # force: replaces the settings.ini files a settings tool wrote before
+  xdg.configFile."gtk-3.0/settings.ini" = {
+    force = true;
+    text = gtkSettings + ''
+      gtk-toolbar-style=GTK_TOOLBAR_ICONS
+      gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE_TOOLBAR
+      gtk-button-images=0
+      gtk-menu-images=0
+      gtk-enable-event-sounds=1
+      gtk-enable-input-feedback-sounds=0
+      gtk-xft-antialias=1
+      gtk-xft-hinting=1
+      gtk-xft-hintstyle=hintslight
+      gtk-xft-rgba=rgb
+    '';
+  };
+
+  xdg.configFile."gtk-4.0/settings.ini" = {
+    force = true;
+    text = gtkSettings;
   };
 
   home.sessionVariables = {

@@ -25,7 +25,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     pjsk-cursors = {
-      url = "github:MystiaFin/pjsk-cursors";
+      url = "github:MystiaFin/pjsk-cursors-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

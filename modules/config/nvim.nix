@@ -44,6 +44,7 @@ in
       pkgs.kdePackages.qtdeclarative
       pkgs.clang-tools
       pkgs.wgsl-analyzer
+      pkgs.vscode-extensions.vadimcn.vscode-lldb.adapter
     ];
     extraPython3Packages =
       python: with python; [
@@ -98,6 +99,10 @@ in
       noice-nvim
       which-key-nvim
       cord-nvim
+      nvim-dap
+      nvim-dap-ui
+      nvim-nio
+      nvim-dap-virtual-text
     ];
   };
   home.activation.updateNeovimRemotePlugins = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
