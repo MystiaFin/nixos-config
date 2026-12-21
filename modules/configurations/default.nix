@@ -9,6 +9,8 @@
 {
   imports = [
     ./tools.nix
+    ./git-autopush.nix
+    ./game.nix
   ];
 
   options.custom.username = lib.mkOption {
@@ -21,6 +23,12 @@
     type = lib.types.bool;
     default = false;
     description = "Whether this host is a desktop host, enabling desktop-only packages and entries";
+  };
+
+  options.features.game = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Whether this host is a gaming host, enabling steam and gamemode";
   };
 
   config = {

@@ -1,4 +1,5 @@
 require('options')
+require('keymaps.default')
 
 -- Initialize plugins
 require("oil").setup()
@@ -117,8 +118,3 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 		end
 	end,
 })
-
-vim.keymap.set("i", "<C-t>", function()
-  local time = os.date("%H:%M")
-  vim.api.nvim_put({ "## " .. time }, "c", true, true)
-end, { desc = "Insert current time" })

@@ -13,6 +13,8 @@ cmp.setup({
 		end,
 	},
 	mapping = cmp.mapping.preset.insert({
+		["<C-j>"]     = cmp.mapping.select_next_item(),
+		["<C-k>"]     = cmp.mapping.select_prev_item(),
 		["<C-Space>"] = cmp.mapping.complete(),
 		["<C-e>"]     = cmp.mapping.abort(),
 		["<CR>"]      = cmp.mapping.confirm({ select = true }),
@@ -45,7 +47,7 @@ cmp.setup({
 })
 
 vim.api.nvim_set_hl(0, "Pmenu", { bg = "NONE" })
-vim.api.nvim_set_hl(0, "PmenuSel", { bg = "#45403d", fg = "NONE" })     -- adjust color to your taste
+vim.api.nvim_set_hl(0, "PmenuSel", { bg = "#45403d", fg = "NONE" }) -- adjust color to your taste
 vim.api.nvim_set_hl(0, "PmenuBorder", { bg = "NONE" })
 vim.api.nvim_set_hl(0, "NormalFloat", { bg = "NONE" })
 vim.api.nvim_set_hl(0, "FloatBorder", { bg = "NONE" })

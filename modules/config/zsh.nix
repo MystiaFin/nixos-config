@@ -23,7 +23,10 @@
     # fish: grey suggestion from history, then from completions
     autosuggestion = {
       enable = true;
-      strategy = [ "history" "completion" ];
+      strategy = [
+        "history"
+        "completion"
+      ];
     };
 
     # fish's default theme, with yellow bold commands
@@ -59,8 +62,14 @@
     # fish: up arrow searches history for what's already typed
     historySubstringSearch = {
       enable = true;
-      searchUpKey = [ "^[[A" "^[OA" ];
-      searchDownKey = [ "^[[B" "^[OB" ];
+      searchUpKey = [
+        "^[[A"
+        "^[OA"
+      ];
+      searchDownKey = [
+        "^[[B"
+        "^[OB"
+      ];
     };
 
     history = {
@@ -81,6 +90,11 @@
     ];
 
     initContent = builtins.readFile ./zsh/init.zsh;
+  };
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
   };
 
   home.packages = with pkgs; [

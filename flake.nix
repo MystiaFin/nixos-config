@@ -73,8 +73,14 @@
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           extraSpecialArgs = {
-            inherit inputs stateVersion hostName pkgs-unstable;
+            inherit
+              inputs
+              stateVersion
+              hostName
+              pkgs-unstable
+              ;
             isDesktop = hostConfig.config.features.desktop;
+            isGaming = hostConfig.config.features.game;
           };
           modules = [
             {
