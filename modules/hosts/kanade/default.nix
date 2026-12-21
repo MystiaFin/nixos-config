@@ -14,6 +14,8 @@ in
     ./hardware-configuration.nix
     ../../configurations/desktop.nix
     ./mouse-debounce.nix
+    ./rexus-side-buttons.nix
+    ../../configurations/malware-vm.nix
   ];
 
   networking.hostName = "kanade";
@@ -31,6 +33,13 @@ in
   ];
 
   networking.networkmanager.wifi.powersave = false;
+
+  # amdgpu's TTM pool caches freed GPU pages (by design, see kernel bugzilla 214425), up to half of RAM
+  # by default, and kernels < 7.1 report it as "used". Cap it at 64 MB (16384 x 4 KiB pages).
+  boot.kernelParams = [ "ttm.page_pool_size=16384" ];
+
+  # docker (and its containers) start on first `docker` command via docker.socket, not at boot
+  virtualisation.docker.enableOnBoot = false;
 
   boot.extraModprobeConfig = ''
     options mt7921e disable_aspm=1
