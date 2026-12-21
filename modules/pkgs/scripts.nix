@@ -42,6 +42,12 @@ in {
       runtimeInputs = with pkgs; [ tmux ];
       text = builtins.readFile ../../scripts/tmux-boot.sh;
     })
+    # search nixpkgs, preview on the right
+    (pkgs.writeShellApplication {
+      name = "ns";
+      runtimeInputs = with pkgs; [ nix-search-tv fzf ];
+      text = ''nix-search-tv print --indexes nixpkgs | fzf --exact --scheme history --preview 'nix-search-tv preview --indexes nixpkgs {}' --preview-window wrap "$@"'';
+    })
     (pkgs.writeShellApplication {
       name = "combine-pdf";
       runtimeInputs = with pkgs; [ img2pdf qpdf libnotify coreutils ];

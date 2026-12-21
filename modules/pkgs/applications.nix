@@ -46,6 +46,8 @@
 		quickshell
 		spotdl
 		lazygit
+		nix-search-tv
+		telegram-desktop
 		# nixpkgs lags behind upstream; inline image previews landed 2026-09-29 and need go 1.27
 		((pkgs-unstable.discordo.override { buildGoModule = pkgs-unstable.buildGo127Module; }).overrideAttrs (old: {
 			version = "0-unstable-2026-11-12";

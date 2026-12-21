@@ -102,3 +102,7 @@ update_prompt() {
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd update_prompt
+
+# rebuild from anywhere; host defaults to this machine, `nrs kanade` picks another
+nrs() { sudo nixos-rebuild switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
+hms() { home-manager switch --flake "$HOME/nixos#${1:-$(hostname)}"; }

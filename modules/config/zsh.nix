@@ -13,8 +13,6 @@
       lla = "lsd -la";
       vim = "nvim";
       vi = "nvim";
-      nrs = "sudo nixos-rebuild switch --flake \".#$(hostname)\"";
-      hms = "home-manager switch --flake \".#$(hostname)\"";
       project = "wl-mirror --scaling fit eDP-1";
       amane-ex = "env AMANE_CONFIG=$HOME/Projects/amane/cli/template/example amane";
       amane-update = "cargo install --locked --path ~/Projects/amane/cli";
