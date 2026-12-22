@@ -102,8 +102,30 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "pjsk-cursors": "pjsk-cursors",
         "spicetify-nix": "spicetify-nix",
+        "yapfast": "yapfast",
         "zen-browser": "zen-browser",
         "zennotes": "zennotes"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "yapfast",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795860178,
+        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
       }
     },
     "spicetify-nix": {
@@ -172,6 +194,28 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "yapfast": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1797921118,
+        "narHash": "sha256-6P6axCkhA36+wSMWS1G3p6RWTys0g0SLI0jXk8YsVIE=",
+        "owner": "yapfast",
+        "repo": "yapfast",
+        "rev": "da4058f43350a08288153bb829856ba0f1bb46a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yapfast",
+        "repo": "yapfast",
+        "rev": "da4058f43350a08288153bb829856ba0f1bb46a9",
         "type": "github"
       }
     },

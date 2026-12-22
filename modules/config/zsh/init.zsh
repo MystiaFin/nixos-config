@@ -106,3 +106,19 @@ add-zsh-hook precmd update_prompt
 # rebuild from anywhere; host defaults to this machine, `nrs kanade` picks another
 nrs() { sudo nixos-rebuild switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
 hms() { home-manager switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
+
+# nixos-update asks every 14 days: `sysup yes` stages the update, `sysup no` waits another 14 days
+sysup() {
+  local state=/var/lib/nixos-update
+
+  case $1 in
+    yes) rm -f $state/pending $state/failed; touch $state/accepted ;;
+    no) rm -f $state/pending $state/failed $state/last; date +%s > $state/last ;;
+  esac
+}
+
+if [[ -e /var/lib/nixos-update/failed ]]; then
+  print "nixos update failed to build (journalctl -u nixos-update): sysup yes retries, sysup no waits 14 days"
+elif [[ -e /var/lib/nixos-update/pending ]]; then
+  print "nixos update available: sysup yes / sysup no"
+fi

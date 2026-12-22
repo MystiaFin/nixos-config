@@ -6,18 +6,18 @@ let
 
   # Terminal-specific arguments. `class` is the window class/app-id, `title`
   # the window title, and "$VAULT" the shell var holding the working directory.
-  openArgs = class: title:
+  openArgs = class: title: kittyOpts:
     if terminal == "foot" then
       "--working-directory \"$VAULT\" --app-id ${class} --title \"${title}\""
     else
-      "--directory \"$VAULT\" --class ${class} -T \"${title}\" -o background_opacity=0.9";
+      "--directory \"$VAULT\" --class ${class} -T \"${title}\" ${kittyOpts}";
 
-  mkScript = name: { class, title, inputs }: pkgs.writeShellApplication {
+  mkScript = name: { class, title, inputs, kittyOpts ? "-o background_opacity=0.9" }: pkgs.writeShellApplication {
     inherit name;
     runtimeInputs = [ pkgs.zsh config.programs.neovim.finalPackage ] ++ inputs ++ [ pkgs.${terminal} ];
     text = pkgs.lib.replaceStrings
       [ "@TERMINAL@" "@TERMINAL_FLAGS@" ]
-      [ terminal (openArgs class title) ]
+      [ terminal (openArgs class title kittyOpts) ]
       (builtins.readFile ../../scripts/${name}.sh);
   };
 in {
@@ -31,6 +31,13 @@ in {
       class = "obsidian-todo";
       title = "Obsidian TODO";
       inputs = [ ];
+    })
+    (mkScript "claude-term" {
+      class = "claude-term";
+      title = "Claude";
+      inputs = [ pkgs.tmux pkgs.coreutils ];
+      # keep kitty.conf's own opacity
+      kittyOpts = "";
     })
     (pkgs.writeShellApplication {
       name = "project-launcher";

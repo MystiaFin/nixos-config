@@ -9,6 +9,7 @@
     pcmanfm
     yazi
     inputs.zennotes.packages.${pkgs.system}.zennotes-desktop
+    inputs.yapfast.packages.${pkgs.system}.yapfast
     pkgs-unstable.claude-code
     # Vencord nags on Vesktop < 1.6.9; stable lags. 1.6.9's built-in RPC fetches Discord's
     # live game list and matches Prism Launcher natively, so the old arRPC patch is gone.

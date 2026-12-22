@@ -24,6 +24,11 @@
       url = "github:ZenNotes/zennotes";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # pinned to the commit already built so flake updates don't recompile it
+    yapfast = {
+      url = "github:yapfast/yapfast/da4058f43350a08288153bb829856ba0f1bb46a9";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     pjsk-cursors = {
       url = "github:MystiaFin/pjsk-cursors-flake";
       inputs.nixpkgs.follows = "nixpkgs";

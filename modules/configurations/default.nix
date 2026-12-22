@@ -10,6 +10,7 @@
   imports = [
     ./tools.nix
     ./git-autopush.nix
+    ./auto-update.nix
     ./game.nix
   ];
 

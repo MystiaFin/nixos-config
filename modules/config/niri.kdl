@@ -129,7 +129,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(kitty|obsidian-todo|obsidian-journal)$"#
+    match app-id=r#"^(kitty|obsidian-todo|obsidian-journal|claude-term)$"#
     background-effect {
         blur true
     }
@@ -263,7 +263,7 @@ Mod+Space { spawn "amane" "ipc" "call" "launcher" "toggle";}
 
     Mod+Ctrl+F { expand-column-to-available-width; }
 
-    Mod+C { center-column; }
+    Mod+C hotkey-overlay-title="Claude in orchestrator" { spawn "claude-term"; }
 
     Mod+Ctrl+C { center-visible-columns; }
     Mod+Minus { set-column-width "-10%"; }
