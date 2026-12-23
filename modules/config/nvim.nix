@@ -44,6 +44,8 @@ in
       pkgs.kdePackages.qtdeclarative
       pkgs.clang-tools
       pkgs.wgsl-analyzer
+      pkgs.bash-language-server
+      pkgs.shfmt
       pkgs.vscode-extensions.vadimcn.vscode-lldb.adapter
     ];
     extraPython3Packages =

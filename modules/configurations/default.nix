@@ -9,7 +9,7 @@
 {
   imports = [
     ./tools.nix
-    ./git-autopush.nix
+    ./git-sync.nix
     ./auto-update.nix
     ./game.nix
   ];

@@ -9,56 +9,11 @@ let
     name = "nixos-update";
     runtimeInputs = [
       pkgs.coreutils
-      pkgs.gawk
       pkgs.git
       pkgs.nix
       pkgs.util-linux
     ];
-    text = ''
-      now=$(date +%s)
-      last=$(cat ${state}/last 2>/dev/null || echo 0)
-
-      if [ ! -e ${state}/accepted ]; then
-        # ask again once the 14-day cooldown is over; `sysup` answers
-        if [ $((now - last)) -ge $((14 * 86400)) ]; then
-          touch ${state}/pending
-        fi
-
-        exit 0
-      fi
-
-      # light use = 5-minute load under a quarter of the cores
-      read -r _ load5 _ < /proc/loadavg
-
-      if ! awk -v load="$load5" -v cores="$(nproc)" 'BEGIN { exit !(load < cores / 4) }'; then
-        exit 0
-      fi
-
-      rm ${state}/accepted
-
-      cp flake.lock ${state}/flake.lock.old
-
-      runuser -u ${user} -- nix flake update
-
-      # the out-links keep both builds alive until the reboot
-      if nix build --max-jobs 1 --cores 4 --out-link ${state}/system ".#nixosConfigurations.${host}.config.system.build.toplevel" \
-        && nix build --max-jobs 1 --cores 4 --out-link ${state}/home ".#homeConfigurations.${host}.activationPackage"; then
-        nix-env --profile /nix/var/nix/profiles/system --set "$(readlink ${state}/system)"
-
-        ${state}/system/bin/switch-to-configuration boot
-
-        touch ${state}/home-pending
-
-        rm -f ${state}/failed
-
-        date +%s > ${state}/last
-      else
-        # cp onto the existing file keeps it owned by the user
-        cp ${state}/flake.lock.old flake.lock
-
-        touch ${state}/failed
-      fi
-    '';
+    text = builtins.readFile ../../scripts/nixos-update.sh;
   };
 in
 {
@@ -72,6 +27,11 @@ in
   systemd.services.nixos-update = {
     description = "Update ~/nixos and stage the new generation for the next boot";
     unitConfig.ConditionACPower = true;
+    environment = {
+      STATE = state;
+      MAIN_USER = user;
+      NIXOS_HOST = host;
+    };
     serviceConfig = {
       Type = "oneshot";
       WorkingDirectory = "/home/${user}/nixos";
