@@ -107,18 +107,26 @@ add-zsh-hook precmd update_prompt
 nrs() { sudo nixos-rebuild switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
 hms() { home-manager switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
 
-# nixos-update asks every 14 days: `sysup yes` stages the update, `sysup no` waits another 14 days
+# nixos-update asks every 14 days: `sysup yes` stages the update, `sysup no` waits another 14 days,
+# `sysup pause` / `sysup resume` stop and continue a running update
 sysup() {
   local state=/var/lib/nixos-update
 
   case $1 in
-    yes) rm -f $state/pending $state/failed; touch $state/accepted ;;
+    yes)
+      rm -f $state/pending $state/failed
+      touch $state/accepted
+      systemctl start --no-block nixos-update.service
+      ;;
     no) rm -f $state/pending $state/failed $state/last; date +%s > $state/last ;;
+    # the builds run inside nix-daemon, so it is frozen along with the updater
+    pause) systemctl freeze nixos-update.service nix-daemon.service ;;
+    resume) systemctl thaw nixos-update.service nix-daemon.service ;;
   esac
 }
 
 if [[ -e /var/lib/nixos-update/failed ]]; then
-  print "nixos update failed to build (journalctl -u nixos-update): sysup yes retries, sysup no waits 14 days"
+  print "nixos update failed (details in the Updates app): sysup yes retries, sysup no waits 14 days"
 elif [[ -e /var/lib/nixos-update/pending ]]; then
   print "nixos update available: sysup yes / sysup no"
 fi

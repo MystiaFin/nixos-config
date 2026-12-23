@@ -25,9 +25,21 @@ in
   # owned by the user so `sysup` can answer without sudo
   systemd.tmpfiles.rules = [ "d ${state} 0755 ${user} users -" ];
 
+  # lets the user start the update and pause it (freezing nix-daemon too, where the builds run) without a password
+  security.polkit.extraConfig = ''
+    polkit.addRule(function (action, subject) {
+      var units = ["nixos-update.service", "nix-daemon.service"];
+
+      if (action.id == "org.freedesktop.systemd1.manage-units"
+          && units.indexOf(action.lookup("unit")) >= 0
+          && subject.user == "${user}") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
   systemd.services.nixos-update = {
     description = "Update ~/nixos and stage the new generation for the next boot";
-    unitConfig.ConditionACPower = true;
     environment = {
       STATE = state;
       MAIN_USER = user;
@@ -37,7 +49,7 @@ in
       Type = "oneshot";
       WorkingDirectory = "/home/${user}/nixos";
       ExecStart = "${update}/bin/nixos-update";
-      # /run/nixos-update holds the progress file for the shell; systemd deletes it when the service stops
+      # /run/nixos-update holds the progress files for the shell; systemd deletes it when the service stops
       RuntimeDirectory = "nixos-update";
     };
   };
