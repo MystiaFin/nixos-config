@@ -28,6 +28,54 @@ restore_lock() {
 	touch "$STATE/failed"
 }
 
+PROGRESS="$RUNTIME_DIRECTORY/progress"
+
+# nix's internal-json log reports [done, expected, ...] for its builds (type 104) and downloads (type 103);
+# this writes their sum as a percent from $1 to $1 + $2, and passes nix's messages on to the journal
+write_progress() {
+	awk -v base="$1" -v span="$2" -v out="$PROGRESS" '
+		/"action":"start"/ && /"type":10[34]}$/ {
+			match($0, /"id":[0-9]+/)
+			tracked[substr($0, RSTART + 5, RLENGTH - 5)] = 1
+			next
+		}
+
+		/"action":"result"/ && /"type":105}$/ {
+			match($0, /"id":[0-9]+/)
+			id = substr($0, RSTART + 5, RLENGTH - 5)
+
+			if (!(id in tracked)) {
+				next
+			}
+
+			match($0, /"fields":\[[0-9,]+\]/)
+			split(substr($0, RSTART + 10, RLENGTH - 11), fields, ",")
+
+			done[id] = fields[1]
+			expected[id] = fields[2]
+
+			all_done = 0
+			all_expected = 0
+
+			for (key in done) {
+				all_done += done[key]
+				all_expected += expected[key]
+			}
+
+			if (all_expected > 0) {
+				print int(base + span * all_done / all_expected) > out
+				close(out)
+			}
+
+			next
+		}
+
+		/"action":"msg"/ {
+			print
+		}
+	'
+}
+
 # `sysup yes` creates the accepted file
 if [ ! -e "$STATE/accepted" ]; then
 	mark_pending
@@ -43,16 +91,17 @@ if [ "$LOAD" -ge $((CORES / 4)) ]; then
 fi
 
 rm "$STATE/accepted"
+echo 0 > "$PROGRESS"
 cp flake.lock "$STATE/flake.lock.old"
 runuser -u "$MAIN_USER" -- nix flake update
 
-# the out-links keep both builds alive until the reboot
-if ! nix build --max-jobs 1 --cores 4 --out-link "$STATE/system" "$SYSTEM_TARGET"; then
+# the out-links keep both builds alive until the reboot; the system build is 0-90%, home 90-100%
+if ! nix build --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/system" "$SYSTEM_TARGET" 2>&1 | write_progress 0 90; then
 	restore_lock
 	exit 0
 fi
 
-if ! nix build --max-jobs 1 --cores 4 --out-link "$STATE/home" "$HOME_TARGET"; then
+if ! nix build --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/home" "$HOME_TARGET" 2>&1 | write_progress 90 10; then
 	restore_lock
 	exit 0
 fi

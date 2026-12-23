@@ -9,6 +9,7 @@ let
     name = "nixos-update";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.gawk
       pkgs.git
       pkgs.nix
       pkgs.util-linux
@@ -36,6 +37,8 @@ in
       Type = "oneshot";
       WorkingDirectory = "/home/${user}/nixos";
       ExecStart = "${update}/bin/nixos-update";
+      # /run/nixos-update holds the progress file for the shell; systemd deletes it when the service stops
+      RuntimeDirectory = "nixos-update";
     };
   };
 
