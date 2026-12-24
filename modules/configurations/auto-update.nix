@@ -11,10 +11,18 @@ let
       pkgs.coreutils
       pkgs.gawk
       pkgs.git
+      pkgs.gnugrep
       pkgs.nix
+      pkgs.systemd
       pkgs.util-linux
     ];
     text = builtins.readFile ../../scripts/nixos-update.sh;
+  };
+
+  environment = {
+    STATE = state;
+    MAIN_USER = user;
+    NIXOS_HOST = host;
   };
 in
 {
@@ -22,13 +30,13 @@ in
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";
 
-  # owned by the user so `sysup` can answer without sudo
+  # owned by the user so the Updates app can write "later" without sudo
   systemd.tmpfiles.rules = [ "d ${state} 0755 ${user} users -" ];
 
-  # lets the user start the update and pause it (freezing nix-daemon too, where the builds run) without a password
+  # lets the Updates app start the update, pause and resume it without a password
   security.polkit.extraConfig = ''
     polkit.addRule(function (action, subject) {
-      var units = ["nixos-update.service", "nix-daemon.service"];
+      var units = ["nixos-update.service", "nixos-update-pause.service", "nixos-update-resume.service"];
 
       if (action.id == "org.freedesktop.systemd1.manage-units"
           && units.indexOf(action.lookup("unit")) >= 0
@@ -38,13 +46,10 @@ in
     });
   '';
 
+  # nix flake update, nrs and hms, started by the Updates app
   systemd.services.nixos-update = {
-    description = "Update ~/nixos and stage the new generation for the next boot";
-    environment = {
-      STATE = state;
-      MAIN_USER = user;
-      NIXOS_HOST = host;
-    };
+    description = "Update";
+    inherit environment;
     serviceConfig = {
       Type = "oneshot";
       WorkingDirectory = "/home/${user}/nixos";
@@ -54,23 +59,49 @@ in
     };
   };
 
-  systemd.timers.nixos-update = {
-    wantedBy = [ "timers.target" ];
-    timerConfig.OnCalendar = "*:0/15";
+  # the 14-day reminder
+  systemd.services.nixos-update-check = {
+    description = "Check whether 14 days passed since the last update";
+    inherit environment;
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${update}/bin/nixos-update check";
+    };
   };
 
-  # home-manager has no boot mode, so the staged home generation activates at the next login
-  systemd.user.services.nixos-update-home = {
-    description = "Activate the home-manager generation staged by nixos-update";
-    wantedBy = [ "default.target" ];
-    unitConfig = {
-      ConditionUser = user;
-      ConditionPathExists = "${state}/home-pending";
+  systemd.timers.nixos-update-check = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      Persistent = true;
     };
+  };
+
+  # systemd's dbus policy lets only root freeze a unit, so the app starts these root services instead;
+  # the builds run inside nix-daemon, so it is frozen along with the updater
+  systemd.services.nixos-update-pause = {
+    description = "Pause the running update";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl freeze nixos-update.service nix-daemon.service";
+    };
+  };
+
+  systemd.services.nixos-update-resume = {
+    description = "Resume the paused update";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl thaw nixos-update.service nix-daemon.service";
+    };
+  };
+
+  # the hms half of the install; home-manager has to activate inside your user session
+  systemd.user.services.nixos-update-home = {
+    description = "Activate the home-manager generation built by nixos-update";
+    unitConfig.ConditionUser = user;
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${state}/home/activate";
-      ExecStartPost = "${pkgs.coreutils}/bin/rm ${state}/home-pending";
     };
   };
 }

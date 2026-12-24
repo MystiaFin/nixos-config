@@ -1,50 +1,76 @@
 #!/usr/bin/env bash
 
-# STATE, MAIN_USER and NIXOS_HOST come from the nixos-update service in auto-update.nix;
+# STATE, MAIN_USER and NIXOS_HOST come from auto-update.nix;
 # RUNTIME_DIRECTORY is /run/nixos-update, which systemd deletes when the service stops
 
-SYSTEM_TARGET=".#nixosConfigurations.$NIXOS_HOST.config.system.build.toplevel"
-HOME_TARGET=".#homeConfigurations.$NIXOS_HOST.activationPackage"
-
-# the pending file makes zsh and the Updates app ask you again, 14 days after the last update
-mark_pending() {
+# `nixos-update check` is the daily timer: 14 days after the last update,
+# the pending file makes zsh and the Updates app say an update is available
+if [ "${1:-}" = "check" ]; then
 	LAST=0
-	NOW=$(date +%s)
 
 	if [ -e "$STATE/last" ]; then
 		LAST=$(cat "$STATE/last")
 	fi
 
-	DAYS=$(( (NOW - LAST) / 86400 ))
+	DAYS=$(( ($(date +%s) - LAST) / 86400 ))
 
 	if [ "$DAYS" -ge 14 ]; then
 		touch "$STATE/pending"
 	fi
-}
 
-# a failed step puts the old flake.lock back and tells zsh and the Updates app
-restore_lock() {
-	# cp onto the existing file keeps it owned by the user
-	cp "$STATE/flake.lock.old" flake.lock
-	touch "$STATE/failed"
-}
+	exit 0
+fi
 
 # what the Updates app shows as the current step
 write_step() {
 	echo "$1" > "$RUNTIME_DIRECTORY/step"
 }
 
-# turns nix's internal-json log into the files the Updates app reads:
-# progress (a percent from $1 to $1 + $2, from the build and download counts)
-# and activity (the package being built or downloaded);
-# nix's messages go on to the journal as plain text, where the app reads them on a failure
+# turns nix's internal-json log into the files the Updates page reads:
+# progress (a percent from $1 to $1 + $2, from the build and download counts),
+# activity (the package being built or downloaded)
+# and packages (every package of this step, a state and a name per line);
+# nix's messages go on to the journal as plain text, where the page reads them on a failure
 write_log() {
 	awk -v base="$1" -v span="$2" \
 		-v progress="$RUNTIME_DIRECTORY/progress" \
-		-v activity="$RUNTIME_DIRECTORY/activity" '
+		-v activity="$RUNTIME_DIRECTORY/activity" \
+		-v packages="$RUNTIME_DIRECTORY/packages" \
+		-v apps="$RUNTIME_DIRECTORY/apps" '
 		function write(file, text) {
 			print text > file
 			close(file)
+		}
+
+		# the apps you launch, from the apps file; libraries and other dependencies stay off the list
+		BEGIN {
+			while ((getline app < apps) > 0) {
+				is_app[app] = 1
+			}
+		}
+
+		# waiting, downloading, building or done
+		function set_state(name, new_state) {
+			# "firefox-133.0" is listed as the app "firefox"
+			base = name
+			sub(/-[0-9].*$/, "", base)
+
+			if (!(base in is_app)) {
+				return
+			}
+
+			if (!(name in state)) {
+				count++
+				order[count] = name
+			}
+
+			state[name] = new_state
+
+			for (i = 1; i <= count; i++) {
+				print state[order[i]] "\t" order[i] > packages
+			}
+
+			close(packages)
 		}
 
 		# the first store path in the line, without /nix/store/<32-character hash>- and .drv
@@ -64,13 +90,49 @@ write_log() {
 
 		# one package being built
 		/"action":"start"/ && /"type":105}$/ {
-			write(activity, "Building " package($0))
+			name = package($0)
+
+			match($0, /"id":[0-9]+/)
+			ids[substr($0, RSTART + 5, RLENGTH - 5)] = name
+
+			set_state(name, "building")
+
+			building = "Building " name
+			write(activity, building)
+			next
+		}
+
+		# a build or download finished
+		/"action":"stop"/ {
+			match($0, /"id":[0-9]+/)
+			id = substr($0, RSTART + 5, RLENGTH - 5)
+
+			if (id in ids) {
+				set_state(ids[id], "done")
+			}
+
+			next
+		}
+
+		# a line of the build output of that package, like "Compiling serde v1.0.228" from cargo
+		/"action":"result"/ && /"type":101}$/ {
+			match($0, /"fields":\["([^"\\]|\\.)*"/)
+			line = substr($0, RSTART + 11, RLENGTH - 12)
+			gsub(/\\u001b\[[0-9;]*m/, "", line)
+			write(activity, building ": " line)
 			next
 		}
 
 		# one package being downloaded
 		/"action":"start"/ && /"type":108}$/ {
-			write(activity, "Downloading " package($0))
+			name = package($0)
+
+			match($0, /"id":[0-9]+/)
+			ids[substr($0, RSTART + 5, RLENGTH - 5)] = name
+
+			set_state(name, "downloading")
+
+			write(activity, "Downloading " name)
 			next
 		}
 
@@ -112,52 +174,110 @@ write_log() {
 			gsub(/\\n/, "\n", text)
 			gsub(/\\"/, "\"", text)
 			print text
+
+			# "these 12 derivations will be built:" and "these 340 paths will be fetched:"
+			# list every package of this step, one store path per line
+			if (text ~ /will be (built|fetched)/) {
+				total = split(text, lines, "\n")
+
+				for (j = 1; j <= total; j++) {
+					if (lines[j] ~ /\/nix\/store\//) {
+						set_state(package(lines[j]), "waiting")
+					}
+				}
+			}
 		}
 	'
 }
 
-# `sysup yes` and the Updates app create the accepted file and start this service right away;
-# the 15-minute timer only marks the update as pending
-if [ ! -e "$STATE/accepted" ]; then
-	mark_pending
-	exit 0
-fi
-
-rm "$STATE/accepted"
+# the Updates app starts this: nix flake update, then nrs, then hms.
+# nrs and hms are split into nix build plus activation, because nix build is what can write
+# the internal-json log the progress bar and the clean log come from
 echo 0 > "$RUNTIME_DIRECTORY/progress"
-cp flake.lock "$STATE/flake.lock.old"
 
-write_step "Checking for new versions"
+# the apps you launch are the packages behind the desktop entries in these folders
+APP_FOLDERS=(
+	/run/current-system/sw/share/applications
+	"/etc/profiles/per-user/$MAIN_USER/share/applications"
+	"/home/$MAIN_USER/.nix-profile/share/applications"
+)
 
-if ! runuser -u "$MAIN_USER" -- nix flake update --log-format internal-json 2>&1 | write_log 0 0; then
-	restore_lock
+# a folder that doesn't exist gives no entries instead of a literal *.desktop
+shopt -s nullglob
+
+for FOLDER in "${APP_FOLDERS[@]}"; do
+	for ENTRY in "$FOLDER"/*.desktop; do
+		# /nix/store/<hash>-firefox-133.0/share/applications/firefox.desktop
+		STORE_PATH=$(readlink -f "$ENTRY")
+
+		# firefox-133.0/share/applications/firefox.desktop
+		PACKAGE=${STORE_PATH#/nix/store/*-}
+
+		# firefox-133.0
+		PACKAGE=${PACKAGE%%/*}
+
+		# firefox
+		echo "${PACKAGE%%-[0-9]*}"
+	done
+done > "$RUNTIME_DIRECTORY/apps"
+
+# a retry after a failure keeps the versions the failed run already fetched
+if [ ! -e "$STATE/failed" ]; then
+	# what "Roll back" on the Updates page puts back
+	cp flake.lock "$STATE/flake.lock.before"
+
+	# the names of the flake's inputs from flake.lock, like nixpkgs and home-manager
+	NAMES_EXPR="builtins.attrNames (builtins.fromJSON (builtins.readFile $PWD/flake.lock)).nodes.root.inputs"
+
+	NAMES=$(nix eval --raw --impure --expr "builtins.concatStringsSep \" \" ($NAMES_EXPR)")
+
+	read -ra ALL <<< "$NAMES"
+
+	# every input minus the ones pinned on the Updates page
+	INPUTS=()
+
+	for INPUT in "${ALL[@]}"; do
+		if ! grep -qxs "$INPUT" "$STATE/pinned"; then
+			INPUTS+=("$INPUT")
+		fi
+	done
+
+	# nix flake update with no names would update every input, so with everything pinned it is skipped
+	if [ "${#INPUTS[@]}" -gt 0 ]; then
+		write_step "Checking for new versions"
+
+		if ! runuser -u "$MAIN_USER" -- nix flake update "${INPUTS[@]}" --log-format internal-json 2>&1 | write_log 0 0; then
+			touch "$STATE/failed"
+			exit 0
+		fi
+	fi
+fi
+
+# run as the user, git refuses a repo owned by someone else; the system build is 0-90%, home 90-100%;
+# --keep-going finishes every other package when one fails, so a retry only builds what failed
+write_step "Building the system"
+
+if ! runuser -u "$MAIN_USER" -- nix build --keep-going --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/system" ".#nixosConfigurations.$NIXOS_HOST.config.system.build.toplevel" 2>&1 | write_log 0 90; then
+	touch "$STATE/failed"
 	exit 0
 fi
 
-# run as the user like the flake update, git refuses a repo owned by someone else;
-# the out-links keep both builds alive until the reboot; the system build is 0-90%, home 90-100%
-write_step "Downloading and building the system"
+write_step "Building your apps and settings"
 
-if ! runuser -u "$MAIN_USER" -- nix build --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/system" "$SYSTEM_TARGET" 2>&1 | write_log 0 90; then
-	restore_lock
+if ! runuser -u "$MAIN_USER" -- nix build --keep-going --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/home" ".#homeConfigurations.$NIXOS_HOST.activationPackage" 2>&1 | write_log 90 10; then
+	touch "$STATE/failed"
 	exit 0
 fi
 
-write_step "Downloading and building your apps and settings"
-
-if ! runuser -u "$MAIN_USER" -- nix build --max-jobs 1 --cores 4 --log-format internal-json --out-link "$STATE/home" "$HOME_TARGET" 2>&1 | write_log 90 10; then
-	restore_lock
-	exit 0
-fi
-
-# make the new system the default boot entry, without switching to it now
-write_step "Setting up the next boot"
+# the activation half of nrs
+write_step "Installing"
 
 SYSTEM=$(readlink "$STATE/system")
 nix-env --profile /nix/var/nix/profiles/system --set "$SYSTEM"
-"$STATE/system/bin/switch-to-configuration" boot
+"$STATE/system/bin/switch-to-configuration" switch
 
-# home-manager has no boot mode, so the login service activates it later
-touch "$STATE/home-pending"
-rm -f "$STATE/failed"
+# the activation half of hms, inside your user session
+systemctl --machine "$MAIN_USER@" --user start nixos-update-home.service
+
+rm -f "$STATE/failed" "$STATE/pending"
 date +%s > "$STATE/last"

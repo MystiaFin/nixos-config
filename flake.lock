@@ -74,6 +74,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-yapfast": {
+      "locked": {
+        "lastModified": 1794537146,
+        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "type": "github"
+      }
+    },
     "pjsk-cursors": {
       "inputs": {
         "nixpkgs": [
@@ -100,6 +116,7 @@
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "nixpkgs-yapfast": "nixpkgs-yapfast",
         "pjsk-cursors": "pjsk-cursors",
         "spicetify-nix": "spicetify-nix",
         "yapfast": "yapfast",
@@ -200,7 +217,7 @@
     "yapfast": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs-yapfast"
         ],
         "rust-overlay": "rust-overlay"
       },
