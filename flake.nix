@@ -16,6 +16,10 @@
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    whatsup-rs = {
+      url = "github:MystiaFin/whatsup-rs/release";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -52,7 +56,6 @@
           inherit system;
           config.allowUnfree = true;
         };
-        claude-code = final.unstable.claude-code;
       };
       pkgs = import nixpkgs {
         inherit system;

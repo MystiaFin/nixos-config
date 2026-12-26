@@ -18,6 +18,9 @@
     enableGlobalCompInit = false;
   };
 
+  # lets prebuilt binaries like claude code's native build find a dynamic loader
+  programs.nix-ld.enable = true;
+
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;

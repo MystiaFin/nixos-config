@@ -94,9 +94,6 @@ in
       obsidian-nvim
       render-markdown-nvim
       snacks-nvim
-      copilot-vim
-      CopilotChat-nvim
-      avante-nvim
       image-nvim
       noice-nvim
       which-key-nvim

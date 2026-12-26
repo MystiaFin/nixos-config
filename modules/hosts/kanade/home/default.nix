@@ -30,6 +30,7 @@
     osu-lazer-bin
     kdePackages.kdenlive
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    inputs.whatsup-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
     ungoogled-chromium
     teams-for-linux
   ];

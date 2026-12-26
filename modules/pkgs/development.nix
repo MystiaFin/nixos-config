@@ -24,6 +24,7 @@ in
     nil
     go
     gopls
+    nodejs
     typst
     texliveFull
     pandoc

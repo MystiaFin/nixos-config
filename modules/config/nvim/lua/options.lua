@@ -13,7 +13,6 @@ vim.o.scrolloff = 10
 
 vim.o.winborder = "rounded"
 
-vim.api.nvim_create_user_command("Chat", "AvanteToggle", {})
 
 -- leader d opens the pr diff, or closes it if it's already open
 -- open the pr diff, or close it if it's already open
@@ -29,3 +28,20 @@ end
 
 vim.api.nvim_create_user_command("DiffviewToggle", toggle_diff, {})
 vim.keymap.set("n", "<leader>d", toggle_diff)
+
+-- flakes can't see new files until git knows about them, so quitting after saving
+-- anything in ~/nixos stages the whole repo
+vim.api.nvim_create_autocmd("BufWritePost", {
+  pattern = vim.fn.expand("~/nixos") .. "/*",
+  once = true,
+  callback = function()
+    vim.api.nvim_create_autocmd("VimLeavePre", {
+      callback = function()
+        local result = vim.system({ "git", "add", "." }, { cwd = vim.fn.expand("~/nixos") }):wait()
+        if result.code ~= 0 then
+          vim.api.nvim_echo({ { "git add in ~/nixos failed: " .. (result.stderr or "") } }, true, { err = true })
+        end
+      end,
+    })
+  end,
+})

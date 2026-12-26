@@ -88,6 +88,14 @@
     ];
 
     initContent = builtins.readFile ./zsh/init.zsh;
+
+    # tmux keeps the "already sourced" guard from when its server started, so shells it
+    # opens would skip session vars added by a later hms; always load them, and dedup path
+    envExtra = ''
+      unset __HM_SESS_VARS_SOURCED
+      . "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh"
+      typeset -U path
+    '';
   };
 
   programs.direnv = {

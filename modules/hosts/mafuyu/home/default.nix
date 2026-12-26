@@ -9,6 +9,7 @@
   home.packages = with pkgs; [
     foot
     inputs.helium-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
+    inputs.whatsup-rs.packages."${pkgs.stdenv.hostPlatform.system}".default
   ];
 
   home.sessionVariables = {

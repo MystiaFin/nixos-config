@@ -5,12 +5,14 @@
   ...
 }:
 {
+  # claude code comes from anthropic's own installer, which updates itself into ~/.local/bin
+  home.sessionPath = [ "$HOME/.local/bin" ];
+
   home.packages = with pkgs; [
     pcmanfm
     yazi
     inputs.zennotes.packages.${pkgs.system}.zennotes-desktop
     inputs.yapfast.packages.${pkgs.system}.yapfast
-    pkgs-unstable.claude-code
     # Vencord nags on Vesktop < 1.6.9; stable lags. 1.6.9's built-in RPC fetches Discord's
     # live game list and matches Prism Launcher natively, so the old arRPC patch is gone.
     # Fix game detection: Discord changed setObservedGamesCallback's signature so Vesktop's hook stopped

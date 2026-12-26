@@ -40,7 +40,4 @@ vim.pack.add({
   "https://github.com/MeanderingProgrammer/render-markdown.nvim",
   "https://github.com/folke/snacks.nvim",
   "https://github.com/neanias/everforest-nvim",
-	"https://github.com/github/copilot.vim",
-	"https://github.com/CopilotC-Nvim/CopilotChat.nvim",
-	"https://github.com/yetone/avante.nvim"
 })

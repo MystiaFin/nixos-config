@@ -119,6 +119,7 @@
         "nixpkgs-yapfast": "nixpkgs-yapfast",
         "pjsk-cursors": "pjsk-cursors",
         "spicetify-nix": "spicetify-nix",
+        "whatsup-rs": "whatsup-rs",
         "yapfast": "yapfast",
         "zen-browser": "zen-browser",
         "zennotes": "zennotes"
@@ -214,6 +215,27 @@
         "type": "github"
       }
     },
+    "whatsup-rs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798274581,
+        "narHash": "sha256-3x6nSJ+916yUaisWwiWe61e0A2lsorvI0WdzBPlTrls=",
+        "owner": "MystiaFin",
+        "repo": "whatsup-rs",
+        "rev": "c146238519005ec9089d19b72bc7eb9f4ef68505",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MystiaFin",
+        "ref": "release",
+        "repo": "whatsup-rs",
+        "type": "github"
+      }
+    },
     "yapfast": {
       "inputs": {
         "nixpkgs": [
@@ -243,11 +265,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797760463,
-        "narHash": "sha256-dDX4mRKsYwIldMPyoUOK7l69Sb0LM5uOwpER1YdPZ8A=",
+        "lastModified": 1798110574,
+        "narHash": "sha256-R7wxfPpEVYhSjWjx75X/SZRQ/PT4WSd3/eDmKQtR3jo=",
         "owner": "youwen5",
         "repo": "zen-browser-flake",
-        "rev": "6a7cc4f49d4c1be7d7ea3d6d0040a625d588fbb8",
+        "rev": "19962316b34b89461886609ae3bafcfaa2d896c7",
         "type": "github"
       },
       "original": {
@@ -263,11 +285,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797985964,
-        "narHash": "sha256-ppsldksS32LszIwZA4THvm/Katw887KZfpBHwxLoDtA=",
+        "lastModified": 1798057597,
+        "narHash": "sha256-U2EfXmMydGIenEeve/uHe8LQOcBvDaUfBR+ZU2dlZhU=",
         "owner": "ZenNotes",
         "repo": "zennotes",
-        "rev": "f07ef99f7d6a027b4559b486edaab423abf5b246",
+        "rev": "5f0709d1e0c485fd67f566257b222164991a35ef",
         "type": "github"
       },
       "original": {
