@@ -15,7 +15,6 @@
       vi = "nvim";
       project = "wl-mirror --scaling fit eDP-1";
       amane-ex = "env AMANE_CONFIG=$HOME/Projects/amane/cli/template/example amane";
-      amane-update = "cargo install --locked --path ~/Projects/amane/cli";
     };
 
     # fish: grey suggestion from history, then from completions

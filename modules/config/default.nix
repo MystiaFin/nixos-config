@@ -7,6 +7,7 @@
   imports = [
     ./zsh.nix
     ./niri.nix
+    ./foot.nix
     ./fontconfig.nix
     ./themes.nix
     ./tmux.nix

@@ -24,6 +24,6 @@ tmux rename-session -t "=$WARM" "$session"
 start_warm
 
 # closing the window kills the session instead of leaving it detached
-exec @TERMINAL@ \
+exec foot \
 	@TERMINAL_FLAGS@ \
 	tmux attach-session -t "=$session" \; set-option destroy-unattached on

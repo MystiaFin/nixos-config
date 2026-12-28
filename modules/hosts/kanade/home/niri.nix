@@ -1,6 +1,5 @@
 {
   custom.niri = {
-    terminal = "kitty";
     outputConfig = ''
       output "eDP-1" { 
           mode "1920x1080@144"

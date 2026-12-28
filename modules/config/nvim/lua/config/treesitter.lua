@@ -13,7 +13,9 @@ require("tree-sitter-manager").setup({
 		"python",
 		"markdown",
 		"markdown_inline",
-		"typst"
+		"typst",
+		"rust",
+		"wgsl"
 	},
 	border = nil,
 	highlight = true,

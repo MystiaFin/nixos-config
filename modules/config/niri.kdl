@@ -129,14 +129,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"^(kitty|obsidian-todo|obsidian-journal|claude-term)$"#
-    background-effect {
-        blur true
-    }
-}
-
-window-rule {
-    match app-id="foot"
+    match app-id=r#"^(foot|obsidian-todo|obsidian-journal|claude-term)$"#
     background-effect {
         blur true
     }
@@ -145,7 +138,7 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "@TERMINAL@"; }
+    Mod+Return hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
 		Ctrl+Space hotkey-overlay-title="amane Launcher" { 
     spawn "amane" "ipc" "call" "launcher" "toggle";
 }

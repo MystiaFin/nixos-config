@@ -5,6 +5,6 @@ FILE="TODO.md"
 
 # We use 'zsh -i -c' to ensure your shell aliases and themes load.
 # The 'exec' inside the string ensures nvim takes over the process.
-exec @TERMINAL@ \
+exec foot \
     @TERMINAL_FLAGS@ \
     zsh -i -c "nvim '$FILE'"

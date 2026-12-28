@@ -1,23 +1,14 @@
 { config, pkgs, ... }:
 
 let
-  # Main terminal of the host (same one the niri keybind uses).
-  terminal = config.custom.niri.terminal;
-
-  # Terminal-specific arguments. `class` is the window class/app-id, `title`
-  # the window title, and "$VAULT" the shell var holding the working directory.
-  openArgs = class: title: kittyOpts:
-    if terminal == "foot" then
-      "--working-directory \"$VAULT\" --app-id ${class} --title \"${title}\""
-    else
-      "--directory \"$VAULT\" --class ${class} -T \"${title}\" ${kittyOpts}";
-
-  mkScript = name: { class, title, inputs, kittyOpts ? "-o background_opacity=0.9" }: pkgs.writeShellApplication {
+  # `class` is the window app-id, `title` the window title, and "$VAULT" the
+  # shell var holding the working directory.
+  mkScript = name: { class, title, inputs }: pkgs.writeShellApplication {
     inherit name;
-    runtimeInputs = [ pkgs.zsh config.programs.neovim.finalPackage ] ++ inputs ++ [ pkgs.${terminal} ];
+    runtimeInputs = [ pkgs.zsh config.programs.neovim.finalPackage pkgs.foot ] ++ inputs;
     text = pkgs.lib.replaceStrings
-      [ "@TERMINAL@" "@TERMINAL_FLAGS@" ]
-      [ terminal (openArgs class title kittyOpts) ]
+      [ "@TERMINAL_FLAGS@" ]
+      [ "--working-directory \"$VAULT\" --app-id ${class} --title \"${title}\"" ]
       (builtins.readFile ../../scripts/${name}.sh);
   };
 in {
@@ -36,8 +27,6 @@ in {
       class = "claude-term";
       title = "Claude";
       inputs = [ pkgs.tmux pkgs.coreutils ];
-      # keep kitty.conf's own opacity
-      kittyOpts = "";
     })
     (pkgs.writeShellApplication {
       name = "project-launcher";

@@ -56,6 +56,6 @@ MDEOF
 fi
 
 # ── OPEN ──────────────────────────────────────────────────────────────────────
-exec @TERMINAL@ \
+exec foot \
     @TERMINAL_FLAGS@ \
     zsh -i -c "nvim '$TODAY_FILE'"

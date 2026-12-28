@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "amane": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794387694,
+        "narHash": "sha256-OdRqyed/ASA2/DeD3TE6oQbdW28GwHCuetOi7VLM5Bg=",
+        "owner": "MystiaFin",
+        "repo": "amane",
+        "rev": "72310008cfbef6b71f7b41a97f333bc102be30da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MystiaFin",
+        "ref": "dev",
+        "repo": "amane",
+        "type": "github"
+      }
+    },
     "helium-browser": {
       "inputs": {
         "nixpkgs": [
@@ -112,6 +133,7 @@
     },
     "root": {
       "inputs": {
+        "amane": "amane",
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
@@ -222,11 +244,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798274581,
-        "narHash": "sha256-3x6nSJ+916yUaisWwiWe61e0A2lsorvI0WdzBPlTrls=",
+        "lastModified": 1798281331,
+        "narHash": "sha256-F1Xl89nO9CLHNwCBPmqJAB4A3I4VCv2E9AH9K73p0sE=",
         "owner": "MystiaFin",
         "repo": "whatsup-rs",
-        "rev": "c146238519005ec9089d19b72bc7eb9f4ef68505",
+        "rev": "1aafc6f8e4fac6ddacf1b0890eed3a33405eab4e",
         "type": "github"
       },
       "original": {

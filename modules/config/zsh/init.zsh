@@ -107,6 +107,15 @@ add-zsh-hook precmd update_prompt
 nrs() { sudo nixos-rebuild switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
 hms() { home-manager switch --flake "$HOME/nixos#${1:-$(hostname)}"; }
 
+# nix develop always opens bash; open zsh unless a command or build phase is given
+nix() {
+  if [[ $1 == develop && -z ${(M)@:#(-c|--command|--help|--build|--check|--configure|--install|--installcheck|--unpack|--phase)} ]]; then
+    command nix "$@" -c zsh
+  else
+    command nix "$@"
+  fi
+}
+
 # nixos-update-check marks an update as due every 14 days; the Updates app runs it
 if [[ -e /var/lib/nixos-update/failed ]]; then
   print "nixos update failed: details in the Updates app"

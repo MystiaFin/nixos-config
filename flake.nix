@@ -20,6 +20,10 @@
       url = "github:MystiaFin/whatsup-rs/release";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    amane = {
+      url = "github:MystiaFin/amane/dev";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";

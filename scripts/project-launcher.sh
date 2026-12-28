@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-TERMINAL="${TERMINAL:-foot}"
 SESSION_FILE="${XDG_RUNTIME_DIR:-/tmp}/tmux-rofi-session"
 THEME="$HOME/.config/scripts/project-launcher-theme.rasi"
 
@@ -19,4 +18,4 @@ CHOSEN=$(tmux list-sessions -F "#{session_name}" \
 
 echo "$CHOSEN" > "$SESSION_FILE"
 
-exec "$TERMINAL" -a foot -T foot -o colors.alpha=0.9 -- zsh -i -c "exec tmux attach-session -t '$CHOSEN'"
+exec foot -a foot -T foot -o colors.alpha=0.9 -- zsh -i -c "exec tmux attach-session -t '$CHOSEN'"

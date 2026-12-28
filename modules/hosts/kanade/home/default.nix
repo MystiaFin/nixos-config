@@ -7,12 +7,10 @@
 
 {
   imports = [
-    ./kitty.nix
     ./niri.nix
   ];
 
   home.packages = with pkgs; [
-    kitty
     # lwjgl picks egl on wayland but sdl3 falls back to x11/glx on niri, so force lwjgl to glx too.
     # sdl on wayland instead hits an egl-wayland2 bug on nvidia offload (second window: EGL_BAD_DISPLAY)
     (symlinkJoin {
@@ -34,10 +32,6 @@
     ungoogled-chromium
     teams-for-linux
   ];
-
-  home.sessionVariables = {
-    TERMINAL = "kitty";
-  };
 
   pjsk-cursor.character = "akiyama-mizuki";
 }

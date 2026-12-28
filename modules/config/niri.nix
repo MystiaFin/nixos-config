@@ -5,8 +5,8 @@ let
   cursor = config.home.pointerCursor;
   rawConfig = builtins.readFile ./niri.kdl;
   finalConfig = builtins.replaceStrings
-    [ "@TERMINAL@" "@CURSOR_THEME@" "@CURSOR_SIZE@" ]
-    [ cfg.terminal cursor.name (toString cursor.size) ]
+    [ "@CURSOR_THEME@" "@CURSOR_SIZE@" ]
+    [ cursor.name (toString cursor.size) ]
     rawConfig;
 in {
   options.custom.niri = {
@@ -14,12 +14,6 @@ in {
       type = lib.types.str;
       default = "";
       description = "Niri output configuration block";
-    };
-
-    terminal = lib.mkOption {
-      type = lib.types.str;
-      default = "kitty";
-      description = "Terminal command for niri keybind";
     };
   };
 

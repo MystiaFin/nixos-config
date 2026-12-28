@@ -1,11 +1,11 @@
-{ config, pkgs, ... }:
+{ config, pkgs, hostName, ... }:
 
 let
   ini = pkgs.lib.generators.toINI { };
   cfg = ini {
     main = {
-      font = "Iosevka Nerd Font:size=13";
-			letter-spacing = 1;
+      font = "Iosevka Nerd Font:size=${if hostName == "mafuyu" then "13" else "14"}";
+      letter-spacing = if hostName == "mafuyu" then 1 else 0;
       include = "${config.home.homeDirectory}/.local/state/amane/terminal-colors-foot.ini";
       pad = "8x8";
     };
@@ -23,5 +23,9 @@ let
     };
   };
 in {
+  home.packages = [ pkgs.foot ];
+
+  home.sessionVariables.TERMINAL = "foot";
+
   xdg.configFile."foot/foot.ini".text = cfg;
 }

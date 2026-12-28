@@ -1,5 +1,5 @@
 require("image").setup({
-	backend = vim.env.TERM == "xterm-kitty" and "kitty" or "ueberzug",
+	backend = "ueberzug",
 	processor = "magick_cli",
 	integrations = {
 		markdown = {
