@@ -69,6 +69,7 @@
       set -g status-justify left
       set -g status-left-length 80
       set -g status-right-length 80
+      source-file -q ~/.local/state/amane/tmux-colors.conf
     '';
   };
 }
