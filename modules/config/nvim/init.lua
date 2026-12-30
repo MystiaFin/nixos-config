@@ -33,6 +33,13 @@ require("config/snacks")
 require("config/image")
 require("config/cord")
 require("config/dap")
+require("csvview").setup({ view = { display_mode = "border" } })
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "csv",
+	callback = function()
+		require("csvview").enable()
+	end,
+})
 
 require("jupytext").setup({
 	style = "markdown",

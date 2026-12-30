@@ -102,6 +102,7 @@ in
       nvim-dap-ui
       nvim-nio
       nvim-dap-virtual-text
+      csvview-nvim
     ];
   };
   home.activation.updateNeovimRemotePlugins = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

@@ -115,6 +115,10 @@ in
 
   hardware.bluetooth.enable = true;
 
+	# allow these port for localsend
+	networking.firewall.allowedTCPPorts = [ 53317 ];
+  networking.firewall.allowedUDPPorts = [ 53317 ];
+
   services.avahi = {
     enable = true;
     nssmdns4 = true;

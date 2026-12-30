@@ -19,6 +19,13 @@ fi
 
 session="orchestrator"
 
+# resurrect can restore this session at boot, and renaming onto a taken name fails
+if tmux has-session -t "=$session" 2>/dev/null; then
+	exec foot \
+		@TERMINAL_FLAGS@ \
+		tmux attach-session -t "=$session"
+fi
+
 tmux rename-session -t "=$WARM" "$session"
 
 start_warm
