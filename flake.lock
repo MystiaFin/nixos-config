@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794387694,
-        "narHash": "sha256-OdRqyed/ASA2/DeD3TE6oQbdW28GwHCuetOi7VLM5Bg=",
+        "lastModified": 1798519575,
+        "narHash": "sha256-255EUCjncmCWy6no56KZaLnmPdBrNBY45o3A3+Ba2e4=",
         "owner": "MystiaFin",
         "repo": "amane",
-        "rev": "72310008cfbef6b71f7b41a97f333bc102be30da",
+        "rev": "1ab617558d3d35516285de87c7c6ed76ab97e15f",
         "type": "github"
       },
       "original": {
@@ -49,43 +49,43 @@
         ]
       },
       "locked": {
-        "lastModified": 1796054176,
-        "narHash": "sha256-x/SIRUpSU0EhjeubHPUexVVUCHiPXn2sgLF+W106x8M=",
+        "lastModified": 1798557078,
+        "narHash": "sha256-XPuF1O8pJPhSQf6oWBFROy2AvwzpNk4UUcANKglFFGI=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "8427ce843886296bcba163ed3c6ed4368a676362",
+        "rev": "aa0a6b14241f00d344e1a56a9992a61be71b335a",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1780145889,
-        "narHash": "sha256-md0zn0RnwNvPyASas1yG5YUuwQ4ALA6ucL50l0DvqCo=",
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "8c50a710ddca43d7a530fb805ad55bde8d0141c5",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "26.05",
+        "ref": "26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
@@ -143,8 +143,7 @@
         "spicetify-nix": "spicetify-nix",
         "whatsup-rs": "whatsup-rs",
         "yapfast": "yapfast",
-        "zen-browser": "zen-browser",
-        "zennotes": "zennotes"
+        "zen-browser": "zen-browser"
       }
     },
     "rust-overlay": {
@@ -176,11 +175,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797760855,
-        "narHash": "sha256-SSC3MIplF+aBU1MxF87WZVmNolPAfC3zJ1uSGX0pKBE=",
+        "lastModified": 1798369371,
+        "narHash": "sha256-G25JXSMhw4XQcTREh7YWob7jAt6KvJ2tV8obz+8WPeQ=",
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
-        "rev": "67e42004ace9d2f0b7ced130b0ee7ffd40ea88a9",
+        "rev": "b2b934c6e904ef3dfb7096f5f3be625f5fe579f5",
         "type": "github"
       },
       "original": {
@@ -244,11 +243,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798281331,
-        "narHash": "sha256-F1Xl89nO9CLHNwCBPmqJAB4A3I4VCv2E9AH9K73p0sE=",
+        "lastModified": 1798347857,
+        "narHash": "sha256-NWwkuV1Dx5/lOm3nFsqIFcdyVsfr/uYvI1BV5wugK7g=",
         "owner": "MystiaFin",
         "repo": "whatsup-rs",
-        "rev": "1aafc6f8e4fac6ddacf1b0890eed3a33405eab4e",
+        "rev": "34b28794da7f3e9d26359f32113fb44eddec656d",
         "type": "github"
       },
       "original": {
@@ -297,26 +296,6 @@
       "original": {
         "owner": "youwen5",
         "repo": "zen-browser-flake",
-        "type": "github"
-      }
-    },
-    "zennotes": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798057597,
-        "narHash": "sha256-U2EfXmMydGIenEeve/uHe8LQOcBvDaUfBR+ZU2dlZhU=",
-        "owner": "ZenNotes",
-        "repo": "zennotes",
-        "rev": "5f0709d1e0c485fd67f566257b222164991a35ef",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ZenNotes",
-        "repo": "zennotes",
         "type": "github"
       }
     }
