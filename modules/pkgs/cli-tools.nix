@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ pkgs, pkgs-built, ... }: {
   home.packages = with pkgs; [
     tree-sitter
     nano
@@ -12,7 +12,7 @@
     microfetch
     btop
     p7zip
-    unrar
+    pkgs-built.unrar
     tmux
     blesh
     playerctl

@@ -1,6 +1,8 @@
 {
   pkgs,
   pkgs-unstable,
+  pkgs-built,
+  pkgs-unstable-built,
   inputs,
   ...
 }:
@@ -17,7 +19,7 @@
     # Fix game detection: Discord changed setObservedGamesCallback's signature so Vesktop's hook stopped
     # applying, and Steam games get matched on the SLR wrapper instead of the game's exe.
     # Applied in postPatch since `patches` feeds the pnpm deps hash.
-    (pkgs-unstable.vesktop.overrideAttrs (old: {
+    (pkgs-unstable-built.vesktop.overrideAttrs (old: {
       postPatch = (old.postPatch or "") + ''
         patch -p1 < ${./patches/vesktop-game-detection.patch}
       '';
@@ -38,7 +40,7 @@
     qbittorrent-enhanced
     aerc
     rofi
-    stirling-pdf-desktop
+    pkgs-built.stirling-pdf-desktop
     losslesscut-bin
     wineWow64Packages.stable
     winetricks
@@ -51,7 +53,7 @@
 		nix-search-tv
 		telegram-desktop
 		# nixpkgs lags behind upstream; inline image previews landed 2026-09-29 and need go 1.27
-		((pkgs-unstable.discordo.override { buildGoModule = pkgs-unstable.buildGo127Module; }).overrideAttrs (old: {
+		((pkgs-unstable-built.discordo.override { buildGoModule = pkgs-unstable-built.buildGo127Module; }).overrideAttrs (old: {
 			version = "0-unstable-2026-11-12";
 			src = pkgs.fetchFromGitHub {
 				owner = "ayn2op";

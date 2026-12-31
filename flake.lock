@@ -1,26 +1,5 @@
 {
   "nodes": {
-    "amane": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798519575,
-        "narHash": "sha256-255EUCjncmCWy6no56KZaLnmPdBrNBY45o3A3+Ba2e4=",
-        "owner": "MystiaFin",
-        "repo": "amane",
-        "rev": "1ab617558d3d35516285de87c7c6ed76ab97e15f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "MystiaFin",
-        "ref": "dev",
-        "repo": "amane",
-        "type": "github"
-      }
-    },
     "helium-browser": {
       "inputs": {
         "nixpkgs": [
@@ -79,6 +58,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-built": {
+      "locked": {
+        "lastModified": 1780145889,
+        "narHash": "sha256-md0zn0RnwNvPyASas1yG5YUuwQ4ALA6ucL50l0DvqCo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8c50a710ddca43d7a530fb805ad55bde8d0141c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8c50a710ddca43d7a530fb805ad55bde8d0141c5",
+        "type": "github"
+      }
+    },
     "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1798585937,
@@ -92,6 +87,22 @@
         "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable-built": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       }
     },
@@ -133,11 +144,12 @@
     },
     "root": {
       "inputs": {
-        "amane": "amane",
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
+        "nixpkgs-built": "nixpkgs-built",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "nixpkgs-unstable-built": "nixpkgs-unstable-built",
         "nixpkgs-yapfast": "nixpkgs-yapfast",
         "pjsk-cursors": "pjsk-cursors",
         "spicetify-nix": "spicetify-nix",

@@ -1,7 +1,7 @@
 {
   config,
   pkgs,
-  inputs,
+  pkgs-built,
   isDesktop,
   lib,
   ...
@@ -36,14 +36,15 @@ let
       sleep 1
     done
 
-    ${pkgs.stirling-pdf-desktop}/bin/stirling-pdf
+    ${pkgs-built.stirling-pdf-desktop}/bin/stirling-pdf
 
     docker stop stirling-pdf
   '';
 in
 lib.mkIf isDesktop {
   home.packages = with pkgs; [
-    inputs.amane.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # pkgs-built keeps the same rustc, a new one would recompile the shell config
+    (pkgs-built.callPackage ./amane.nix { })
     imagemagick
     wlogout
     qt6.qtsvg

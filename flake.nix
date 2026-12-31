@@ -20,10 +20,10 @@
       url = "github:MystiaFin/whatsup-rs/release";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    amane = {
-      url = "github:MystiaFin/amane/dev";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # apps without a ready-made download stay on the versions already built,
+    # both nixpkgs revs are pinned so flake updates never compile them
+    nixpkgs-built.url = "github:NixOS/nixpkgs/8c50a710ddca43d7a530fb805ad55bde8d0141c5";
+    nixpkgs-unstable-built.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,6 +67,15 @@
         config.allowUnfree = true;
       };
 
+      pkgs-built = import inputs.nixpkgs-built {
+        inherit system;
+        config.allowUnfree = true;
+      };
+      pkgs-unstable-built = import inputs.nixpkgs-unstable-built {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
       mkHost =
         hostName:
         nixpkgs.lib.nixosSystem {
@@ -88,6 +97,8 @@
               stateVersion
               hostName
               pkgs-unstable
+              pkgs-built
+              pkgs-unstable-built
               ;
             isDesktop = hostConfig.config.features.desktop;
             isGaming = hostConfig.config.features.game;
