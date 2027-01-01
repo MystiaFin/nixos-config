@@ -136,7 +136,7 @@ in
 
   programs.niri = {
     enable = true;
-    package = pkgs.niri;
+    package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.niri;
   };
 
   environment.sessionVariables = {
