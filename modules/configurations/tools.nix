@@ -12,11 +12,7 @@
     opencode
   ];
 
-  programs.zsh = {
-    enable = true;
-    # home-manager's .zshrc runs compinit itself, so skip the system one
-    enableGlobalCompInit = false;
-  };
+  programs.fish.enable = true;
 
   # lets prebuilt binaries like claude code's native build find a dynamic loader
   programs.nix-ld.enable = true;

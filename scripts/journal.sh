@@ -58,4 +58,4 @@ fi
 # ── OPEN ──────────────────────────────────────────────────────────────────────
 exec foot \
     @TERMINAL_FLAGS@ \
-    zsh -i -c "nvim '$TODAY_FILE'"
+    fish -i -c "nvim '$TODAY_FILE'"

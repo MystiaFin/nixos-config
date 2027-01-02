@@ -4,7 +4,7 @@
 # RUNTIME_DIRECTORY is /run/nixos-update, which systemd deletes when the service stops
 
 # `nixos-update check` is the daily timer: 14 days after the last update,
-# the pending file makes zsh and the Updates app say an update is available
+# the pending file makes the Updates app say an update is available
 if [ "${1:-}" = "check" ]; then
 	LAST=0
 

@@ -5,7 +5,7 @@ WARM="claude-warm"
 
 # one claude always sits started in a detached tmux session, so the key only attaches
 start_warm() {
-	tmux new-session -d -s "$WARM" -c "$VAULT" zsh -i -c "claude; exec zsh"
+	tmux new-session -d -s "$WARM" -c "$VAULT" fish -i -c "claude; exec fish"
 }
 
 if [ "${1:-}" = "--warm" ]; then

@@ -5,7 +5,7 @@ let
   # shell var holding the working directory.
   mkScript = name: { class, title, inputs }: pkgs.writeShellApplication {
     inherit name;
-    runtimeInputs = [ pkgs.zsh config.programs.neovim.finalPackage pkgs.foot ] ++ inputs;
+    runtimeInputs = [ pkgs.fish config.programs.neovim.finalPackage pkgs.foot ] ++ inputs;
     text = pkgs.lib.replaceStrings
       [ "@TERMINAL_FLAGS@" ]
       [ "--working-directory \"$VAULT\" --app-id ${class} --title \"${title}\"" ]

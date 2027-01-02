@@ -5,7 +5,7 @@
 
 {
   imports = [
-    ./zsh.nix
+    ./fish.nix
     ./niri.nix
     ./foot.nix
     ./fontconfig.nix

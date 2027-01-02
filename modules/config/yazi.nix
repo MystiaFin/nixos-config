@@ -2,7 +2,7 @@
 {
   programs.yazi = {
     enable = true;
-    enableZshIntegration = true;
+    enableFishIntegration = true;
     shellWrapperName = "y";
     plugins = with pkgs.yaziPlugins; {
       smart-enter.package = smart-enter;
