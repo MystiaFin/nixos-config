@@ -64,6 +64,15 @@
         set -l w (set_color --bold white)
         set -l y (set_color yellow)
 
+        # tmux shows a direnv label while @direnv is set; DIRENV_DIR alone is also set when loading failed
+        if set -q TMUX_PANE
+            if set -q DIRENV_DIR; and set -q IN_NIX_SHELL
+                command tmux set-option -p -t $TMUX_PANE @direnv loaded
+            else
+                command tmux set-option -pu -t $TMUX_PANE @direnv
+            end
+        end
+
         echo -n $d"╭─ "$d"["$w(prompt_pwd)$d"]"$n
 
         if command -sq git; and command git rev-parse --is-inside-work-tree >/dev/null 2>&1
@@ -104,7 +113,7 @@
 
     config.global = {
       hide_env_diff = true;
-      log_filter = "^loading";
+      log_format = "-";
     };
   };
 

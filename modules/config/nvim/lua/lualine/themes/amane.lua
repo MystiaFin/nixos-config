@@ -4,9 +4,9 @@
 
 local colors = require("config.amane").read()
 
--- a palette from before amane wrote the shell's colors falls back to catppuccin's
+-- a palette from before amane wrote the shell's colors falls back to the terminal's
 if not colors or not colors.ui then
-	return require("catppuccin.utils.lualine")()
+	return require("lualine.themes.16color")
 end
 
 local ui = colors.ui

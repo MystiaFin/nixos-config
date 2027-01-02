@@ -1,5 +1,5 @@
--- the amane colorscheme: catppuccin's highlight groups, painted with the
--- palette amane derives from the wallpaper, and repainted when it changes
+-- the amane colorscheme: config/amane/highlights.lua painted with the palette
+-- amane derives from the wallpaper, and repainted when the palette changes
 
 local M = {}
 
@@ -43,61 +43,27 @@ function M.load()
 		return
 	end
 
-	-- latte is catppuccin's light flavour, mocha a dark one; amane replaces their colors
-	local flavour = colors.light and "latte" or "mocha"
+	local palette = colors.palette
+	palette.added = colors.added
 
-	require("catppuccin").setup({
-		flavour = flavour,
-		transparent_background = true,
-		term_colors = true,
-		color_overrides = { [flavour] = colors.palette },
-		styles = {
-			comments = { "italic" },
-			conditionals = { "italic" },
-			functions = { "italic" },
-			keywords = { "italic" },
-			strings = { "italic" },
-		},
-		integrations = {
-			cmp = true,
-			gitsigns = true,
-			telescope = false,
-			treesitter = true,
-			nvimtree = true,
-			which_key = true,
-		},
-		custom_highlights = function(c)
-			local blend = require("catppuccin.utils.colors").blend
-			local added = colors.added
+	vim.cmd("highlight clear")
+	vim.o.termguicolors = true
+	vim.o.background = colors.light and "light" or "dark"
 
-			return {
-				-- strings took the green slot, so added lines get the real green back
-				Added = { fg = added },
-				diffAdded = { fg = added },
-				["@diff.plus"] = { fg = added },
-				DiffAdd = { bg = blend(added, c.base, 0.18) },
-				GitSignsAdd = { fg = added },
-				DiagnosticOk = { fg = added },
+	for group, style in pairs(require("config.amane.highlights")(palette, colors.light)) do
+		vim.api.nvim_set_hl(0, group, style)
+	end
 
-				-- the editor's own interface carries the wallpaper's color, like the keywords;
-				-- catppuccin gives these to blue, which here is the functions' violet
-				DashboardHeader = { fg = c.mauve },
-				DashboardIcon = { fg = c.mauve, bold = true },
-				Directory = { fg = c.mauve },
-				Title = { fg = c.mauve, bold = true },
-				FloatTitle = { fg = c.mauve, bold = true },
-				Folded = { fg = c.mauve },
-				MoreMsg = { fg = c.mauve },
-				Question = { fg = c.mauve },
-				CursorLineNr = { fg = c.mauve },
+	-- black, red, green, yellow, blue, magenta, cyan and white, for :terminal
+	local terminal = { "overlay0", "red", "green", "yellow", "blue", "pink", "sky", "text" }
 
-				NormalFloat = { bg = "NONE" },
-				FloatBorder = { bg = "NONE" },
-			}
-		end,
-	})
+	for index, name in ipairs(terminal) do
+		vim.g["terminal_color_" .. index - 1] = palette[name]
+		vim.g["terminal_color_" .. index + 7] = palette[name]
+	end
 
-	require("catppuccin").load(flavour)
+	-- bright black
+	vim.g.terminal_color_8 = palette.overlay1
 
 	-- lualine keeps a loaded theme, so the next redraw has to read it again
 	package.loaded["lualine.themes.amane"] = nil

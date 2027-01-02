@@ -7,7 +7,6 @@ require("telescope").setup()
 require("typst-preview").setup()
 
 -- User config
-require('config/themes/catppuccin')
 require('config/themes/gruvbox')
 require('config/themes/gruvbox-baby')
 require('config/treesitter')

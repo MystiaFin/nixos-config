@@ -72,7 +72,6 @@ in
       cmp-path
       cmp_luasnip
       luasnip
-      catppuccin-nvim
       gruvbox-nvim
       gruvbox-baby
       oil-nvim
@@ -115,4 +114,5 @@ in
   '';
   xdg.configFile."nvim/lua".source = ./nvim/lua;
   xdg.configFile."nvim/colors".source = ./nvim/colors;
+  xdg.configFile."nvim/after".source = ./nvim/after;
 }

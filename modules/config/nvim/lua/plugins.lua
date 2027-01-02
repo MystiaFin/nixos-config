@@ -16,7 +16,6 @@ vim.pack.add({
   "https://github.com/saadparwaiz1/cmp_luasnip",
 
   -- Plugins
-  "https://github.com/catppuccin/nvim",
   "https://github.com/ellisonleao/gruvbox.nvim",
   "https://github.com/luisiacc/gruvbox-baby",
   "https://github.com/stevearc/oil.nvim",
